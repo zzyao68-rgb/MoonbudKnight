@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e20">
+<meta name="description" content="骑士奶娃的五关冒险。抽取技能，搭配双刃剑遗物，挑战月眠之森的国王。">
+<title>奶娃骑士 · 月眠之森</title>
+<link rel="preload" href="heroes.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=221p2">
+</head>
+<body>
+<main class="v2">
+<header>
+<div class="brand"><i data-i="crest"></i><div>奶娃骑士<small>月 眠 之 森</small></div></div>
+<div id="route" aria-label="关卡进度"></div>
+<div class="tools"><button id="ranks" title="在线排行榜" aria-label="在线排行榜"><i data-i="crown"></i></button><button id="sound" aria-label="音效"></button><button id="help" aria-label="冒险手册" title="冒险手册"><i data-i="book"></i></button></div>
+</header>
+<section class="scene">
+<div class="art"></div>
+<div class="credit">b站ramb1e-</div>
+<canvas id="sky"></canvas>
+<div class="status left"><div class="name"><b>骑士奶娃</b><span id="lv"></span></div><div class="bar"><div id="hp"></div><strong id="hpText"></strong></div><div class="tag" id="def"></div></div>
+<div class="status right"><div class="name"><b id="foe"></b><span id="rank"></span></div><div class="bar"><div id="ehp"></div><strong id="ehpText"></strong></div><div class="tag" id="intent"></div></div>
+<div id="roll" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+<div id="hero" class="unit left"><canvas width="160" height="160"></canvas></div>
+<div id="enemy" class="unit right"><canvas width="160" height="160"></canvas></div>
+<canvas id="fx"></canvas>
+<div class="caption"><div class="tips" aria-live="polite"><strong id="rule"></strong><span id="log"></span></div></div>
+</section>
+<section class="deck">
+<div class="wrap">
+<div class="controls">
+<div id="turn"></div>
+<div class="energy">行动力 <span id="ap"></span></div>
+<button id="swap" title="每场一次，在出招前重抽两个随机技能">换招</button><button id="bag"><i data-i="chest"></i>遗物 <span id="count"></span></button>
+<button id="end" class="gold"><i data-i="time"></i>结束回合</button>
+</div>
+<div id="hand"></div>
+</div>
+</section>
+</main>
+<dialog id="modal"></dialog>
+<script src="icons.js?v=221p2"></script><script src="battle.js?v=221p2"></script><script src="game.js?v=221p2"></script>
+<script src="social.js?v=221p1"></script>
+</body></html>

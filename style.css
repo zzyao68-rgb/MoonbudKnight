@@ -263,3 +263,6 @@ dialog .entry{grid-template-columns:minmax(0,1fr) auto;margin-top:10px}
 @supports not (width:1cqh){.v2 .unit{width:41vw;height:41vw}@media(min-width:740px), (orientation:landscape){.v2 .unit{width:25vh;height:25vh}}}
 @supports not (translate:-50% 0){.v2 .unit{margin-left:-20.5vw}@media(min-width:740px), (orientation:landscape){.v2 .unit{margin-left:-12.5vh}}}
 #board{max-height:38vh;max-height:38dvh}
+
+/* In the current game the two layers share a single loaded image. */
+.v2 .art,.v2 .art:after{background-image:var(--forest-image,none)}

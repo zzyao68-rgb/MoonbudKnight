@@ -30,7 +30,29 @@ function sprites(){
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sheet,x,y,w,h,(160-w*ratio)/2,160-h*ratio,w*ratio,h*ratio);ctx.restore()
  }
 }
-sheet.onload=sprites;sheet.src='heroes.webp';
+// Keep combat responsive while a slow connection loads or retries the artwork.
+const forestSheet=new Image();
+function loadSceneArt(image,path,ready){
+ let retries=0,waiting=false,complete=false;
+ const request=()=>{waiting=false;image.src=path+(retries?'?retry='+retries:'')};
+ image.onload=()=>{complete=true;ready()};
+ image.onerror=()=>{
+  if(complete||waiting||retries>=2)return;
+  waiting=true;
+  const delay=[800,2800][retries++];
+  setTimeout(request,delay)
+ };
+ globalThis.addEventListener?.('online',()=>{
+  if(!complete&&!waiting&&image.complete&&!image.naturalWidth){
+   retries=0;request()
+  }
+ });
+ request()
+}
+loadSceneArt(sheet,'heroes.webp',sprites);
+loadSceneArt(forestSheet,'forest.webp',()=>{
+ document.documentElement.style.setProperty('--forest-image','url("'+forestSheet.src+'")')
+});
 const modal=$('modal');
 const has=i=>s.items.includes(i);
 const sign=n=>n>0?'+'+n:'−'+Math.abs(n);
@@ -185,14 +207,20 @@ $('help').onclick=()=>{
  '<p>进度保存在当前浏览器。键盘 1–4 出招，空格结束回合，R 换招。</p></section>'+
  button('重新开始','confirm')+button(s.nightmare?'切换到险境':'挑战噩梦','difficulty')+(legacy&&['play','loot'].includes(legacy.phase)?button('继续旧版存档','old'):''))
 };
-$('ranks').onclick=()=>{if(!busy&&!modal.open)openRanks(s.nightmare)};
+function optionalPanel(action){
+ if(action==='rank'&&typeof openRanks==='function')return openRanks(s.nightmare);
+ if(action==='poster'&&typeof openPoster==='function')return openPoster();
+ const result=s.phase==='lost'||s.phase==='won';
+ openBox('unavailable','网络不稳定','<p>战报和排行榜还没加载好。可以继续游戏，联网后刷新页面再试。</p>'+button(result?'返回结算':'继续战斗','resume',true))
+}
+$('ranks').onclick=()=>{if(!busy&&!modal.open)optionalPanel('rank')};
 modal.oncancel=e=>{
+ if(mode==='unavailable'&&s.phase!=='play'){e.preventDefault();showPhase();return}
  if(mode==='poster'||mode==='ranking'){e.preventDefault();socialBack();return}
  if(['loot','result','event','market'].includes(mode))e.preventDefault()};
 modal.onclick=e=>{
  let target=e.target.closest('button'),a=target?.dataset.act;if(!a||target.disabled)return;
- if(a==='rank'){openRanks(s.nightmare);return}
- if(a==='poster'){openPoster();return}
+ if(a==='rank'||a==='poster'){optionalPanel(a);return}
  if(mode==='ranking'||mode==='poster'){socialAction(a);return}
  if(a==='codex'||a==='safe'||a==='risk'){codex(a!=='safe');return}
  if(a==='bag'){bag();return}

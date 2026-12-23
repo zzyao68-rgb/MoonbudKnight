@@ -7,7 +7,277 @@
 <meta name="description" content="骑士奶娃的五关冒险。抽取技能，搭配双刃剑遗物，挑战月眠之森的国王。">
 <title>奶娃骑士 · 月眠之森</title>
 <link rel="preload" href="heroes.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=221p1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{color-scheme:dark;--gold:#ffe49b;--ink:#090f21;--blue:#89ebff;--w:25%;--size:clamp(13px,1.14vw,17px);font:16px/1.35 "PingFang SC","Microsoft YaHei",sans-serif;color:#f5f6ff;background:var(--ink)}
+body{margin:0;overscroll-behavior:none}
+main{height:100vh;height:100dvh;min-height:550px;display:flex;flex-direction:column;overflow:hidden;background:#0d162d}
+header,.controls,.brand,.tools,button,.name,.tag,.caption,.energy,#ap,#route,.row{display:flex;align-items:center}
+header{position:relative;z-index:2;justify-content:space-between;padding:calc(9px + env(safe-area-inset-top)) 4vw 9px;background:linear-gradient(#111c36,#0b1228);border-bottom:2px solid #60543f;box-shadow:0 3px #070d20,0 12px 40px #0006}
+.brand{gap:12px;font-size:23px;letter-spacing:3px;font-weight:1000;color:var(--gold);text-shadow:2px 3px #573121;line-height:1.22}
+.brand small{display:block;font-size:12px;margin-top:4px;text-align:center;color:#b9c9e3;text-shadow:1px 2px #000;font-weight:600;letter-spacing:3px}
+i{display:inline-flex;align-items:center;justify-content:center;font-style:normal;flex-shrink:0}
+i svg{width:100%;height:100%;display:block}
+.brand i{width:46px;filter:drop-shadow(0 3px #050720)}
+.tools{gap:12px}
+button{position:relative;justify-content:center;font:inherit;font-weight:700;cursor:pointer;color:inherit;background:#1b2944;border:0;outline:2px solid #455475;outline-offset:-2px;box-shadow:inset 0 -5px #101c34,inset 0 4px #374768,0 3px #040818;touch-action:manipulation;transition:filter .12s,transform .12s;gap:8px}
+button:focus-visible{outline:3px solid #fff}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{cursor:default;filter:saturate(.4) brightness(.64)}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.24);transform:translateY(-2px)}}
+.tools button,.close{height:40px;width:42px;padding:9px;clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px))}
+.tools i{width:24px}
+#route{position:absolute;left:50%;transform:translateX(-50%);gap:0}
+#route em{width:clamp(24px,3.7vw,66px);height:4px;background:#364567;box-shadow:0 2px #0006}
+#route b{width:30px;height:30px;background:#182441;color:#9caece;display:grid;place-items:center;font:700 16px monospace;border:2px solid #465679;box-shadow:0 0 0 3px #060e24}
+#route b.on{color:#322440;background:#ffda79;border-color:#fff4c2;box-shadow:0 0 0 3px #834b28,0 0 22px #ffce5670}
+#route .done{color:#89fae6;border-color:#43acaf;background:#1e4d60}
+#route i{width:21px}
+.scene{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;background:#0c1631}
+.art{position:absolute;inset:0;background:url(forest.webp) center 74%/cover no-repeat;image-rendering:pixelated}
+@container (aspect-ratio>1.95){.art{background-size:100% 100%;background-position:center}}
+.scene:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#02082177,transparent 35%,transparent 76%,#060d20a6 86%,#080f21 100%);pointer-events:none}
+#sky,#fx{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#fx{z-index:4}
+.left{left:var(--w)}.right{left:calc(100% - var(--w))}
+.status{position:absolute;top:7%;width:min(24vw,315px);transform:translateX(-50%);z-index:3;text-shadow:1px 2px 2px #000}
+.name{justify-content:space-between;margin-bottom:8px;font-size:clamp(17px,1.42vw,23px);letter-spacing:1px}
+.name span{font-size:14px;letter-spacing:0;color:var(--gold);font-weight:800}
+.bar{position:relative;height:23px;outline:2px solid #928979;border:3px solid #0c1120;box-shadow:0 0 0 4px #060916;background:#211e35}
+.bar div{height:100%;background:linear-gradient(#b7ffe4 0 17%,#21c89a 17% 72%,#0e856e 72%);transition:width .24s}
+.bar #ehp{background:linear-gradient(#ffd2b1 0 17%,#f66368 17% 72%,#a93154 72%);margin-left:auto}
+.bar strong{position:absolute;inset:0;display:grid;place-items:center;font:900 15px/1 monospace;text-shadow:1px 1px #111,-1px 1px #111,1px -1px #111,-1px -1px #111}
+.tag{width:max-content;padding:4px 9px;margin:11px auto 0;background:#0b1027e6;box-shadow:0 0 0 1px #6983b2;color:#baddff;font-size:14px;gap:6px;font-weight:bold}
+.tag i{width:18px}
+#intent{color:#ffd2b7;box-shadow:0 0 0 1px #db956b}
+.unit{position:absolute;bottom:22.5%;width:min(30vw,48cqh);aspect-ratio:1;translate:-50% 0;z-index:2;transform-origin:center bottom}
+.unit:before{content:'';position:absolute;bottom:0;left:10%;width:80%;height:9%;border-radius:100%;background:#071122a6;box-shadow:0 0 10px #071122c4}
+.unit canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 100%;animation:breath 2.35s steps(7) infinite;filter:drop-shadow(2px 4px #06122b88)}
+#enemy canvas{animation-delay:-1s}
+@keyframes breath{0%,100%{transform:translateY(0)}50%{transform:translateY(-2%)}}
+.caption{position:absolute;bottom:3%;left:0;width:100%;height:13%;justify-content:center;gap:18px;font-weight:700;text-shadow:0 2px #060812;font-size:clamp(15px,1.35vw,21px);z-index:3;color:#ffebbb;text-align:center}
+.caption:before,.caption:after{content:'';width:10%;height:2px;background:linear-gradient(90deg,transparent,#cba867)}
+.caption:after{scale:-1}
+.deck{border-top:2px solid #997d4e;box-shadow:0 -3px #060a16,inset 0 3px #332e38;background:linear-gradient(180deg,#141e37,#0a1024);padding:clamp(14px,2.5vh,26px) 4vw calc(clamp(22px,3.5vh,42px) + env(safe-area-inset-bottom))}
+.wrap{max-width:1160px;margin:auto}
+.controls{gap:20px;font-size:17px;font-weight:bold;margin-bottom:clamp(14px,2.2vh,24px)}
+#turn{color:var(--gold);letter-spacing:1px}
+.energy{gap:12px;border-left:2px solid #44526a;padding-left:22px;color:#cbd6f1}
+#ap{gap:7px}
+#ap i{width:19px;height:25px;filter:drop-shadow(0 0 5px #37caff80)}
+#ap i.empty{filter:grayscale(1) brightness(.42)}
+#bag{margin-left:auto;color:#fde0a3;background:none;outline:0;box-shadow:none;padding:7px}
+#bag i,#end i{width:24px}
+.gold{background:#ffcf75;color:#341f21;box-shadow:inset 0 4px #fff3a6,inset 0 -6px #b86434,0 0 0 2px #412d36,0 0 0 4px #bc8d54,0 5px 0 3px #05081a;outline:0;padding:10px 24px 13px}
+#hand{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.skill{--line:#7587ac;--bg:#283b5e;--fg:#dcefff;background:linear-gradient(115deg,var(--bg),#131d36 90%);box-shadow:inset 0 0 0 3px #0a0f22,inset 0 -7px #0003,0 0 0 2px var(--line),0 0 0 5px #070e20,0 7px 0 2px #030818;outline:none;min-height:clamp(96px,13vh,138px);justify-content:start;text-align:left;padding:14px 4%;gap:5%}
+.skill:before,.skill:after{content:'';position:absolute;left:-2px;top:-2px;width:7px;height:7px;background:var(--fg)}
+.skill:after{left:auto;top:auto;right:-2px;bottom:-2px}
+.skill>i{width:28%;max-width:70px;filter:drop-shadow(0 4px 0 #071128)}
+.skill b{display:block;font-size:clamp(17px,1.5vw,23px);letter-spacing:1px;color:var(--fg);margin-bottom:7px}
+.skill small{display:block;color:#e0e6f5;font-weight:500;font-size:var(--size)}
+.skill .cost{position:absolute;top:9px;right:9px;display:flex;align-items:center;gap:3px;font:800 17px monospace;color:#baf3ff}
+.cost i{width:14px}
+.skill:nth-child(1){--bg:#523137;--line:#b86d57;--fg:#ffbf91}
+.skill:nth-child(2){--bg:#193f68;--line:#498dbd;--fg:#aae7ff}
+.skill:nth-child(3){--bg:#422660;--line:#9362c1;--fg:#e6b7ff}
+.skill:nth-child(4){--bg:#15493f;--line:#439886;--fg:#a5ffcf}
+dialog{width:min(610px,92%);padding:28px;color:#f5f8ff;background:linear-gradient(160deg,#202f50,#101a33);box-shadow:0 0 0 3px #0a0f1c,0 0 0 5px #a58853,0 20px 70px #03041b;border:2px solid #516184;text-align:center;max-height:90dvh}
+dialog::backdrop{background:#04091dc7;backdrop-filter:blur(4px)}
+h2{color:var(--gold);margin:0 0 12px;letter-spacing:3px}
+p{color:#cdd9f2;line-height:1.75;margin:10px 0}
+dialog button{width:100%;min-height:48px;margin-top:15px}
+dialog .row{text-align:left;gap:16px;padding:14px;justify-content:start;margin:12px 0;background:#111d36}
+.row i{width:44px}
+.row b{color:var(--gold);display:block;margin-bottom:4px}
+.row span{font-size:15px;line-height:1.45;font-weight:500}
+dialog section{text-align:left;margin:22px 0}
+dialog strong{color:#9defff}
+@media(max-width:940px){:root{--w:23%}.skill .cost{top:5px;right:5px;font-size:14px}.skill b{font-size:16px}.controls{gap:12px}.skill>i{width:24%}.skill{gap:4%}.status{width:32vw}}
+@media(max-width:760px){
+:root{--w:24%;--size:14px}header{padding:calc(10px + env(safe-area-inset-top)) 13px 10px}
+.brand{gap:5px;font-size:16px;letter-spacing:1px}.brand i{width:30px}.brand small{font-size:10px;letter-spacing:1px;margin-top:2px}
+.tools{gap:5px}.tools button{width:34px;height:34px;padding:6px}.tools i{width:21px}
+#route{left:53%}#route b{font-size:13px;width:21px;height:22px}#route em{width:clamp(6px,2vw,13px);height:3px}#route i{width:16px}
+.status{width:40vw;top:6%}.name{font-size:16px}.name span{font-size:12px}.bar{height:20px}.bar strong{font-size:13px}
+.tag{font-size:13px;padding:3px 6px;gap:4px}.tag i{width:16px}
+.unit{width:min(44vw,46cqh);bottom:23%}
+.caption{font-size:14px;gap:8px;height:15%;bottom:2%}.caption:after,.caption:before{width:5%}
+.deck{padding:17px 4vw calc(21px + env(safe-area-inset-bottom))}
+.controls{font-size:14px;gap:9px;margin-bottom:18px;white-space:nowrap}
+#turn{letter-spacing:0}.energy{gap:4px;border:0;padding:0;font-size:0}#ap{gap:3px}#ap i{width:15px;height:21px}
+#bag{padding:2px;gap:4px;font-size:14px}#bag i{width:20px}#end{font-size:14px;padding:9px 12px 12px;gap:4px}#end i{width:17px}
+#hand{grid-template-columns:1fr 1fr;gap:14px}.skill{min-height:clamp(76px,10.8dvh,106px);padding:10px 5%;gap:5%}
+.skill>i{width:25%;max-width:56px}.skill b{font-size:17px;margin-bottom:5px}.skill small{font-size:clamp(12px,3.38vw,15px)}
+.cost i{width:11px}.skill .cost{top:8px;right:7px}
+dialog{padding:20px 16px}dialog .row{gap:12px;padding:12px}
+}
+@media(max-width:380px){.brand i,#end i{display:none}#route{left:49%}.skill b{font-size:15px}.skill .cost{font-size:12px;top:4px;right:4px}.skill{padding-left:4%;gap:3%}.controls{gap:6px}.name{font-size:14px}.name span{font-size:11px}.tag{font-size:12px}.skill small{font-size:12px}}
+@media(max-height:690px){.deck{padding-top:13px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.controls{margin-bottom:13px}.skill{min-height:68px}.status{top:3.5%}.unit{width:min(39vw,40cqh)}.tag{margin-top:7px}.name{margin-bottom:5px}.caption{font-size:13px}.controls button{padding-block:7px 9px}}
+@media(orientation:landscape) and (max-height:540px){main{min-height:354px}header{padding:3px 18px}.brand{font-size:17px}.brand small,.brand i{display:none}.tools button{width:28px;height:28px}.deck{padding:7px 3vw 10px}.controls{margin-bottom:9px;font-size:13px}.controls button{height:26px;font-size:13px}.controls i{max-width:16px}#hand{grid-template-columns:repeat(4,1fr);gap:10px}.skill{min-height:50px;padding:4px 3%}.skill b{font-size:14px;margin:0}.skill small{font-size:11px}.skill>i{width:21%}.skill .cost{font-size:12px;top:3px;right:3px}.status{width:30vw}.name{font-size:13px}.name span{font-size:11px}.bar{height:15px;border-width:1px}.tag{font-size:11px;margin-top:6px;padding:1px 5px}.unit{width:40cqh}.caption{font-size:12px}.art{background-size:auto 100%;background-repeat:repeat-x}}
+@container (aspect-ratio>1.95){
+.art:after{content:"";position:absolute;inset:0;background:url(forest.webp) center/auto 100% no-repeat;mask-image:linear-gradient(90deg,transparent calc(50% - 52cqh),black calc(50% - 22cqh),black calc(50% + 22cqh),transparent calc(50% + 52cqh));}
+}
+.v2 .caption{height:18%;bottom:1%;line-height:1.5}
+.tips{display:flex;flex-direction:column;align-items:center;gap:3px}
+#rule{color:#ffe397}
+#rule.counter,#rule.charge{color:#ffc29b}
+#rule.ok,#intent.broken{color:#95ffdc}
+#def.fatal{color:#ff9b9b;box-shadow:0 0 0 2px #ea5e6f}
+#log{color:#cedaf1;font-weight:500;font-size:clamp(14px,1.1vw,17px)}
+#swap{padding:10px 20px 12px;color:#b9e4ff}
+.v2 .skill>span:not(.cost){min-width:0;flex:1}
+.v2 .skill small{font-size:clamp(13px,1.07vw,16px);text-wrap:balance}
+.v2 .skill b{margin-right:26px}
+.v2 .unit canvas{filter:none}
+#modal .row{line-height:1.5}
+#modal .row b{font-size:17px}
+@media(max-width:940px){.v2 .skill b{letter-spacing:0}.v2 .skill small{font-size:13px}.v2 .controls{gap:10px}}
+@media(max-width:760px){
+.v2 .caption{font-size:14px;gap:0}.v2 .caption:before,.v2 .caption:after{display:none}
+#log{font-size:13px}.v2 .controls{gap:clamp(4px,1.75vw,10px);font-size:14px}
+#swap{padding:9px 11px 10px}
+.v2 #end{padding:10px 9px 12px}
+.v2 #bag{gap:3px}
+.v2 .skill small{font-size:13px;line-height:1.4;text-wrap:pretty}
+.v2 .skill b{font-size:16px;margin-bottom:3px}
+.v2 .skill>i{width:23%}
+.v2 .skill .cost{top:8px;right:8px}
+.v2 .tag{gap:4px;padding-inline:5px}
+}
+@media(max-width:414px){.v2 #end i{display:none}.v2 #ap i{width:13px}.v2 .energy{gap:0}#swap{padding-inline:9px}.v2 .skill{padding:7px 5%;gap:4%}}
+@media(max-width:365px){.v2 #bag i{display:none}.v2 #ap{gap:1px}.v2 .controls,.v2 #end,.v2 #bag{font-size:13px}.v2 #end{padding-inline:7px}.v2 .skill small{font-size:12px}.v2 .skill b{font-size:15px}.v2 .skill>i{width:19%}.v2 .tag{font-size:11px;gap:2px}.v2 .tag i{width:13px}}
+@container (height<335px){.v2 .caption{font-size:13px;line-height:1.2}.tips{gap:2px}#log{font-size:12px}.v2 .tag{font-size:12px;margin-top:6px}.v2 .unit{width:min(38cqh,40vw)}}
+@media(orientation:landscape) and (max-height:540px){#log{display:none}.v2 .caption{font-size:13px}.v2 .skill b{font-size:14px}.v2 .skill small{font-size:12px}.v2 .controls button{padding-block:5px}.v2 .skill>i{width:19%}}
+@media(prefers-reduced-motion:reduce){.unit canvas{animation:none}.art,.bar div,button{transition:none}}
+.condition{display:inline-block;color:#ffdc94;margin-left:6px;white-space:nowrap}
+@media(max-width:1120px){.condition{display:block;margin-left:0}}
+@media(orientation:landscape) and (max-height:540px){.condition{display:inline-block;font-size:11px;margin-left:3px}}
+
+/* 2.1 · relic details and battle indicators */
+#modal{overscroll-behavior:contain}
+#modal .row .relicText{flex:1;min-width:0;font-size:1rem;line-height:1.45}
+#modal .relicText b{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+.relicText em,.skill em{font:600 .875rem/1.25 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+.relicText em{color:#a2ddff;padding:1px 5px;background:#263c59}
+.relicText em.risk{color:#ffb3bf;background:#49253e}
+#modal span.penalty{display:block;color:#ffacb9;font-size:1rem;margin-top:2px}
+#modal .row>i{filter:drop-shadow(0 3px #080e21)}
+#modal .tabs{display:grid;grid-template-columns:.72fr 1.2fr 1fr;gap:12px;position:sticky;top:-28px;background:#1c2a49;z-index:3;padding:12px 4px}
+#modal .tabs button{margin:0;padding-inline:3px;min-height:42px;white-space:nowrap}
+#modal .multi[aria-pressed=true]{outline:2px solid #7ce0d0;background:#124051}
+#modal .tick{width:24px;height:24px;display:grid;place-items:center;border:2px solid #597393;font-size:1rem;flex-shrink:0;color:#061f30;font-weight:900}
+#modal [aria-pressed=true] .tick{background:#7ce0d0;border-color:#c2fff1}
+#modal summary{color:#a9dcff;cursor:pointer;padding:9px}
+.v2 .skill em{color:#9cffee;white-space:nowrap}
+.v2 #swap.blood,.glass{color:#ffb1ba}
+#roll:not([hidden]){position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 10px;z-index:3;background:#0c122cef;border:1px solid #d06e91;box-shadow:0 2px 0 #090f21;color:#ff9aaf}
+#roll i{width:28px}
+#roll.lucky{color:#80ffd3;border-color:#4ab499}
+#roll b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+ #roll.toss i{animation:die-toss .48s steps(10,end)}
+ #roll.toss b{animation:die-flash .6s ease-out}
+ @keyframes die-toss{
+  0%{transform:translateY(2px) rotate(-180deg) scale(.85)}
+  43%{transform:translateY(-9px) rotate(-60deg)}
+  72%{transform:translateY(1px) rotate(9deg)}
+  100%{transform:none}
+ }
+ @keyframes die-flash{0%,42%{color:white;text-shadow:0 0 8px currentColor}100%{text-shadow:none}}
+}
+#log{padding-inline:6px}
+@media(max-width:940px){.v2 #ap.dense{gap:3px}.v2 #ap.dense i{width:14px}.v2 #swap{padding-inline:10px}.v2 .controls{white-space:nowrap}}
+@media(max-width:760px){
+ #modal .row{padding:12px 10px;gap:10px}
+ #modal .row i{width:34px}
+ #modal .tabs{top:-20px;gap:10px}
+ #modal .tabs button{font-size:.875rem}
+ #roll:not([hidden]){top:5%;flex-direction:column;gap:3px;padding:5px 3px}
+ #roll i{width:21px}#roll b{font-size:.875rem}
+ .v2 #ap.dense{gap:2px}.v2 #ap.dense i{width:11px}
+ .v2 #swap.blood{padding-inline:6px}
+ .v2 #ap:has(i:nth-child(6)) i{width:9px}
+ .v2 .skill em{font-size:.8125rem}
+ .v2 .controls:has(.blood) #end i,.v2 .controls:has(.blood) #bag i{display:none}
+ .v2 .skill b:has(em){white-space:nowrap}
+}
+@media(max-width:414px){
+ .v2 .controls:has(.dense){gap:5px}
+ .v2 .controls:has(.dense) #bag i{display:none}
+ .v2 .controls:has(.blood){gap:4px}
+ .v2 .controls:has(.blood) #ap i{width:11px}
+ .v2 .controls:has(.blood) #ap.dense i{width:9px}
+}
+@media(max-width:365px){
+ .v2 .controls:has(.blood) #ap i{width:9px}
+ .v2 #swap,.v2 #end{padding-inline:6px}
+ .v2 .controls{gap:3px}
+ .v2 .tag .glass{display:none}
+ .v2 .skill em{font-size:12px}
+ .v2 .skill:has(em)>i{width:16%}
+ #modal .row i{width:29px}
+ #modal .row .relicText b{gap:.3rem;font-size:1rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .v2 #roll:not([hidden]){flex-direction:row;padding:2px 5px}
+ .v2 .controls{gap:6px}
+ .v2 .controls #end i{display:none}
+ .v2 .skill small{font-size:12px}
+ .v2 .skill{min-height:54px}
+}
+
+/* 水印、战报与排行榜 */
+.credit{pointer-events:none;position:absolute;z-index:3;bottom:19%;right:3%;color:#d4e9ffb8;font:600 clamp(11px,1.1vw,15px)/1.15 monospace;letter-spacing:.4px;text-shadow:0 1px 3px #030923,1px 1px 0 #0a193b}
+.signed{margin-top:16px;color:#a9c3e6;font:600 13px monospace;letter-spacing:1px}
+#ranks i{filter:drop-shadow(0 2px 0 #0007)}
+@media(max-width:760px){
+ .v2 header{display:grid;grid-template-columns:auto 1fr auto;padding-inline:10px}
+ .v2 #route{position:static;transform:none;justify-self:center}
+ .v2 #route b{width:20px;height:21px}
+ .v2 #route em{width:clamp(5px,1.7vw,13px)}
+ .v2 .tools{gap:4px}
+ .v2 .tools button{width:32px;height:33px}
+}
+@media(max-width:395px){.v2 .brand i{display:none}}
+@media(max-width:352px){
+ .v2 header{padding-inline:6px}
+ .v2 .brand{font-size:14px}
+ .v2 #route b{width:17px;height:19px}
+ .v2 .tools button{width:30px;height:31px}
+}
+.pair,.entry{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair button,.entry button,.pair a{margin-top:8px;min-height:44px;font-size:15px}
+.pair a{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#e6eeff;font-weight:700;background:#1b2944;box-shadow:inset 0 0 0 2px #455475,inset 0 4px #374768,0 3px #040818}
+#posterView img{display:block;width:auto;height:auto;max-width:100%;max-height:57dvh;margin:0 auto;box-shadow:0 3px 18px #0007;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+dialog p.note{font-size:13px;color:#bdd2eb;margin:10px 0 4px;line-height:1.6}
+dialog .entry{grid-template-columns:minmax(0,1fr) auto;margin-top:10px}
+.entry input{font:inherit;font-size:16px;user-select:text;-webkit-user-select:text;min-width:0;background:#0d162c;outline-offset:1px;border:2px solid #475f86;color:#fff;padding:0 12px}
+.entry button{margin:0;padding-inline:16px}
+#board{max-height:36dvh;overflow:auto;margin-top:14px;overscroll-behavior:contain;background:#0f1a31;border:1px solid #395276;scrollbar-width:thin}
+#board table{border-spacing:0;border-collapse:separate;width:100%;table-layout:fixed;font-size:14px;font-variant-numeric:tabular-nums}
+#board th{position:sticky;top:0;background:#243757;color:#bdd8fb;font-size:12px}
+#board th,#board td{padding:10px 2px;overflow-wrap:anywhere}
+#board th:first-child{width:12%}
+#board th:nth-child(2){width:36%}
+#board th:nth-child(3){width:22%}
+#board tr:nth-child(even){background:#172640}
+#board tbody tr:nth-child(-n+3) td:first-child{color:var(--gold);font-weight:900}
+#board td:nth-child(3){color:#8ae7fd}
+#board p{padding:15px;font-size:14px}
+#board button{max-width:140px;margin:0 auto 15px}
+#feedback{color:var(--gold);font-size:14px;line-height:1.5;margin:8px 0 0}
+#feedback:empty{display:none}
+
+#modal{overflow-y:auto}
+@supports not (width:1cqh){.v2 .unit{width:41vw;height:41vw}@media(min-width:740px), (orientation:landscape){.v2 .unit{width:25vh;height:25vh}}}
+@supports not (translate:-50% 0){.v2 .unit{margin-left:-20.5vw}@media(min-width:740px), (orientation:landscape){.v2 .unit{margin-left:-12.5vh}}}
+#board{max-height:38vh;max-height:38dvh}
+
+/* In the current game the two layers share a single loaded image. */
+.v2 .art,.v2 .art:after{background-image:var(--forest-image,none)}
+
+</style>
 </head>
 <body>
 <main class="v2">
@@ -41,6 +311,715 @@
 </section>
 </main>
 <dialog id="modal"></dialog>
-<script src="icons.js?v=221p1"></script><script src="battle.js?v=221p1"></script><script src="game.js?v=221p1"></script>
+<script>
+// Pixel masks. Every tile has its own highlight and shadow colours.
+const masks={
+blade:['ffe794 ffffe7 ffa84d e45239 8e2a41 8cedff','.............111/............1221/...........12231/..........12231./.........12231../..1.....12231.../..11...12231..3./..311.12231..3../...3112231..4.../....36111..4..../....13111.5...../...13.4311....../..13...431....../.13.....41....../13............../3...............'],
+shield:['92e6ff edffff 559bf3 2c589f 163563 ffe88b','.......22......./.....221122...../..222113311222../.21113344331112./.21334411444312./.21344122144512./.21341222214512./.21344122144512./.21344411445512./.21334411445512./..213344445512../..213334455512../...2133455512.../....21155112..../.....211112...../.......33.......'],
+flame:['ffcfff fff9eb d177ff 8840ea 592baf ff74ee','.........1....../........31....../.......331..1.../......3331..3.../...1.333311.33.../...333311133331../..333311133331../..3311111133331./.33111121133331./.33111222111331./.43112222211331./.43112222211341./..431122211344../...4431113344.../....54433445..../......5555......'],
+potion:['afffda ffffff 36db99 178c7a 17456a ffd87b','.....666666...../.....666666...../....22222222..../....11111111..../.....155511...../.....155511...../....21555111..../...2155555511.../..215333355511../..213333333311../..213223333411../..213223334411../..113333344411../...1144444411.../....11111111..../.....555555.....'],
+crest:['ffcd60 fff6b3 de8734 bb5730 ffffff 7adeff','.......2......../......222......./......212...2.../.....21112.222../...22211122.2.../.221111111122.../21111122211112../.331112621133.../...331122113..../....311113....../.....3113....2../..2..313....222./.222..13.....2../..2...13......../......3.........'],
+gem:['44caff cfffff 2086ea 243ab3','...22.../..2122../.211112./.211132./21111332/11113333/31133334/33133344/.333344./..3344../...44...'],
+crown:['ffc556 fff4a8 c47030 ff6077','.......2......./2.....212.....2/12....111....21/112..11111..211/111221111122111/.1111114111111./.3111144411113./..31111411113../..33333333333../..22222222222../..11111111111..'],
+time:['ffcc68 fff3bc b67449 a6ddf0 456287','222222222222/.3333333333./.2455555552./.2411111152./..24111152../...241152.../....2442..../....2552..../...245552.../..24511552../.2451111552./.2111111112./.3333333333./111111111111'],
+chest:['ffcd6b fff6ae b06436 8d3e2f 472635','..2222222222../.213333333312./21334444443312/21334444443312/11111111111111/55555122155555/11111155111111/21334111143312/21334444443312/21334444443312/11111111111111/33..........33'],
+book:['ffda88 fff2bd be704a 794358 4c2e47','..22222.22222../.2333331333332./123113313311321/123333313333321/123111313111321/123333313333321/123113313311321/123333313333321/122222212222221/144444111444441/111111111111111'],
+sound:['ecedff 9dbde8','.....1.....1../....11..1...1./...111...1..1./111111...1...1/111111....1..1/111111....1..1/111111...1...1/...111...1..1./....11..1...1./.....1.....1..'],
+mute:['94a3c4 ff9b96','.....1......../....11......../...111..2...2./111111...2.2../111111....2.../111111...2.2../111111..2...2./...111......../....11......../.....1........'],
+heart:['ff7184 fff4c9 c7355a','..111..111../.1221111111./112111111111/111111111111/111111111113/.1111111113./..11111113../...111113.../....1113..../.....13.....']};
+const iconCache={};
+function tile(k){
+ if(!iconCache[k]){
+ let [pal,mask]=masks[k],rows=mask.split('/'),w=Math.max(...rows.map(r=>r.length)),h=rows.length,paths=[];
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!='.')paths[c]=(paths[c]||'')+'M'+x+' '+y+'h1v1h-1z'}));
+ iconCache[k]='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" shape-rendering="crispEdges">'+paths.map((d,j)=>'<path fill="#'+pal.split(' ')[j-1]+'" d="'+d+'"/>').join('')+'</svg>'}
+ return iconCache[k];
+}
+const ic=k=>'<i>'+tile(k)+'</i>';
+document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tile(el.dataset.i))
+Object.assign(masks,{
+ hunt:['ffd981 ffffdb e88949 ff565e eb5d30','......11....22/......11...22./....22222222../..22..11.22.2./..2..4..22..2./.2...4422....2/11222322122211/11222322122211/.2...4444....2/..2..4444...2./..22..11...22./....2222222.../......11....../......11......'],
+ hammer:['ffc565 ffeebb 8e83ed 583baf d73663','........22..../.......2332.../......234432../.....23444432./....2334114432/....4334114432/.....43344432./......433332../.....112432.../....112..4..../...112......../..112........./.112........../.52...........'],
+ ice:['91dcff ffffff 34adc9 2862d6','......22....../..2...11...2../..12.2112.21../...12111121.../....211112..../..2.112211.2../21111122111112/21111122111112/..1.312213.1../....311113..../...13311331.../..13.3113.31../..1...11...1../......11......'],
+ twin:['ffeab5 f9ffff 62eba7 29b396','.......22...22/......212..232/.....212..232./....212..232../...212..232.../..212..232..../1222..232...../.13..232....../1311122......./1....33......./....3433....../...343..3...../..34........../..4...........'],
+ bolt:['ffce41 ffffad e57424','......222222./.....222211../....222211.../...222211..../..222211...../.22111111111./11111111113../.....11113.../....11113..../...11113...../...1113....../..113......../.113........./13...........']
+});
+
+/* Miniature relics. Short palettes keep the pixel edges crisp at every scale. */
+{
+ const ruby='ffb5a4 fff5c4 f5656a c32d56 6c1946 ffd260',gold='ffc94b fff5bf df833a 90462e 60254a fc7081';
+ const sky='80e7fe f4ffff 38b2ea 3760bd 323871 ffcc68',ivy='80efba f1ffda 2db790 196373 193a60 ffdb65';
+ const violet='d3adff fffce8 996efc 5933af 392c6d ff7395';
+ const items={
+  dagger:[ruby,'..........22/.........213/........2134/.......2134./......2134../..6..2134.3./..66.134..4./...6614...5./...5666...../..45..66..../.64.....3.../66......4...'],
+  glass:[sky,'.....22...../2...2112...2/11..1331..11/121211112121/312114411213/.3114664113./.4311441134./.4331111334./.2222222222./.1331661331./.4444444444.'],
+  wolf:[ruby,'.61......16./.161....161./2.611..116.2/21.366663.12/211144441112/.4131331314./.5423443245./..55133155../...212212.../....1441..../.....44.....'],
+  chalice:[gold,'..66666666../.2222222222./.2111111133./.21.3663.13./.2123663113./.3111331134./..31111134../...433334.../.....21...../.....13...../....2113..../..22211133../..33333334..'],
+  hourglass:[violet,masks.time[1]],
+  mask:[violet,'.....22...../..33211233../.3211111113./.2112332113./.1553113553./.1355115534./..13122134../..41311314../...411114.../....4334..../.....44.....'],
+  fangs:[ivy,'..333..333../.2111331113./211131131113/115551155511/152615516251/.1551111551./..33366333../..21....21../..21....21../...1....1.../.....66...../....6..6....'],
+  rune:[violet,'....2222..../..22121133../.2112211133./.1212316334./.1133616344./.1331663334./.1336633334./.1163163344./.1313663344./..13333344../....4444....'],
+  maul:[ruby,masks.hammer[1]],
+  buckler:[gold,'....2222..../.2221111222./211113311113/216661166613/213333336613/.1311553363./.13155..133./.3155..3134./..33..3134../...3.1134.../....3334....'],
+  mirror:[sky,'..21....12../.2216666122./211633336113/113312213311/.4332111134./..43111334../..43311334../..43133334../..63111336../..13333334../...466664...'],
+  mark:[ruby,'...22222222./..2121111134/..1116611144/..116111114./..116161614./..111616114./..111661114./..111611114./..112111114./.2222222214./21111111334./.344444444..'],
+  die:[ruby,'...666.666../.66..666..66/662222222226/621111111136/.2155115513./.2155115513./.2111551113./.2111551113./.2155115513./.2155115513./.2333333334./..44444444..'],
+  bell:[gold,'.....22...../....2113..../....1333..../...211113.../..21111113../..21136113../..21163113../..21136113../.2111111113./222111111113/333333333334/.....66.....'],
+  contract:[gold,'..222222222./.21111111223/.21333111233/.211111113../.213313113../.211111113../.211166613../.211624663../.211166613../2222111113../1333333334../....65.65...'],
+  eye:[violet,'......2....../.6...212...6./..3.31113.3../...2222222.../.22116466122./2211655266112/3116655566113/.33166466133./...3311133.../..4..313..4../.6....4....6.'],
+  feather:[ivy,'.........222/.......22111/......211131/....22111313/...21111313../..211113111./..13313133../.21113111.../.1113133..../.33331....../..13......../.23........./23..........'],
+  glove:[sky,'....22.2..../..2211212.../..21111112../..21111111../2.21111133../2121166133../.211166133../..21111334../...333334.../...266663.../...211113.../...433334...'],
+  nail:[sky,'.......22.../.....22112../.....211112./......111112/.....2133311/....2133..3./...2133...../..2133....../.2133......./.133......../.13........./3...........'],
+  crystal:[sky,'.....22...../....2112..../...211132.../..21111333../.2112113133./.1212113134./.1212113134./..13111334../...133334.../....1334..../.....34.....'],
+  spring:[ivy,'....2...2.../...1...1..../....1...1.../.....1....../...222222.../.2211111122./211133331113/211331133113/.1333113334./..34433444../...333333...'],
+  drum:[gold,'..2......2../..31....13../...31..13.../..22222222../.2111111113./211111111113/322222222223/316466664613/316616616613/316661166613/321111111123/.3333333334.']
+ };
+ // Keep the horns from the relic icon, with a distinct three-by-three pip layout.
+ const faces=['000010000','001000100','001010100','101000101','101010101','101101101'];
+ faces.forEach((pips,index)=>{
+  const rows=['...666..666..','.66..6666..66','6622222222266','6211111111136'];
+  for(let y=0;y<3;y++){
+   const row='.21'+[0,1,2].map(x=>pips[y*3+x]==='1'?'55':'11').join('1')+'3.';
+   rows.push(row,row,'.21111111113.')
+  }
+  rows.push('.23333333334.','..444444444..');
+  items['die'+(index+1)]=[ruby,rows.join('/')]
+ });
+ Object.assign(masks,items)
+}
+
+</script><script>
+'use strict';
+// One saved random stream per run. Rendering never consumes a combat draw.
+const Battle=(()=>{
+const roles=['骑士奶娃','游侠奶娃','星术奶娃','盾卫奶娃','影刃奶娃','国王奶娃'];
+const skills=[
+ ['月焰斩','flame'],['破甲锤','hammer'],['星陨','crest'],['冰壁','ice'],['虹吸','heart'],
+ ['追击','hunt'],['汲取','potion'],['盾刺','shield'],['双刃','twin'],['甘露','heart'],['疾刺','bolt']
+];
+const FANGS_SECOND_BONUS=9;
+const relics=[
+ ['blade','磨刀石','每段攻击伤害 +2。'],
+ ['shield','霜纹盾','格挡额外获得 5 点护盾。'],
+ ['heart','琥珀心','生命上限 +16，立即回复 24 点。'],
+ ['flame','紫焰芯','原本 2 费的技能的总伤害 +7。'],
+ ['potion','不竭泉','每场第 2 回合起，回合开始回复 2 点。'],
+ ['crest','破晓星','每场首回合，每段攻击伤害 +6。'],
+ ['chest','荆棘甲','格挡同时攻击 6 点。计入蓄力与反制。'],
+ ['gem','月光石','每场第 2、4、6 等偶数回合行动力 +1。'],
+ ['crown','余晖冠','生命不超过一半时，每段攻击伤害 +5。'],
+ ['book','回响书','普通斩击变为两段攻击，每段独立享受加成。'],
+ ['hunt','碎星坠','打断蓄力时，立即回复 6 点生命。'],
+ ['ice','守夜灯','每回合首次使用攻击技能时，获得 3 点护盾。'],
+ ['bolt','流光靴','第四格的随机技能额外附带 6 点伤害，甘露也能攻击。'],
+ ['hammer','裂岩印','本回合仅剩 1 点行动力时，攻击的总伤害 +6。']
+];
+// Indices are permanent save IDs. Double-edged relics carry a separate cost.
+const additions=[
+ ['dagger','血契匕首','每个攻击技能总伤害 +6。','每次攻击消耗 2 点生命。','吸血 · 连击'],
+ ['glass','玻璃王冠','每个攻击技能总伤害 +7。','未完全格挡时，额外损失 7 点生命。','爆发'],
+ ['wolf','狼血吊坠','生命不超过一半时，格挡值 +9。','生命高于一半时，格挡值 −3。','残血'],
+ ['chalice','禁泉圣杯','每回合开始获得 5 点护盾。','所有治疗减半，向下取整。','护盾'],
+ ['hourglass','逆时沙漏','奇数回合行动力 +1。','偶数回合行动力 −1。','爆发'],
+ ['mask','独行面具','每回合首个攻击技能伤害 +10。','同回合后续攻击各 −6。','重击'],
+ ['fangs','双头蛇牙','每回合第二个攻击技能伤害 +'+FANGS_SECOND_BONUS+'。','每回合第一个攻击技能伤害 −4。','连击'],
+ ['rune','折刃符文','原本 2 费的技能只用 1 点行动力。','这些技能的总伤害 −8。','低费'],
+ ['maul','裂星战锤','打断蓄力所需伤害降低 8 点。','未打断时，敌人本次蓄力伤害 +8。','打断'],
+ ['buckler','残破圆盾','格挡消耗 0 点行动力，每回合限一次。本场战斗中，余盾保留到被打光，换敌人时清空。','基础格挡值从 12 降至 5。','反击'],
+ ['mirror','复仇镜甲','上回合被敌人打掉多少生命，本回合首击就加多少伤害，最多 +12。','格挡值 −3。主动耗血不计入。','反击'],
+ ['mark','猎首契约','敌人生命不超过一半时，每招攻击伤害 +9。','敌人生命高于一半时，每招攻击伤害 −3。','斩杀'],
+ ['die','恶魔骰子','每回合开始独立掷一次六面骰。4～6 点，本回合每招攻击伤害 +8。','1～3 点，本回合每招攻击伤害 −6。','赌博'],
+ ['bell','鲜血铃铛','每回合可换招一次，换招后本回合首击伤害 +6。','每场首次换招免费，之后每次消耗 4 点生命。','换招'],
+ ['contract','黑市契约','立即从 3 件随机普通遗物中选 2 件。','生命上限 −16。','多遗物'],
+ ['eye','混沌之眼','第四格技能每回合可用两次，每次照常消耗行动力。','本次冒险永久封印普通斩击。','混沌'],
+ ['feather','追风羽','每场战斗首次换招时，获得 1 点行动力。','','换招'],
+ ['glove','银丝手套','每回合首次使用多段攻击时，获得 4 点护盾。','','连击'],
+ ['nail','破城钉','每回合首个攻击技能先削去敌人最多 8 点护盾，额外削盾不计入打断。','','破盾'],
+ ['crystal','永冻冰晶','敌人行动结束后，最多保留 6 点剩余护盾到下回合。','','防御'],
+ ['spring','温泉石','每回合首次用技能实际回复至少 1 点生命时，获得 5 点护盾。','','吸血'],
+ ['drum','雷鸣战鼓','打断敌方蓄力后，下回合行动力 +1。','','打断']
+];
+const R=Object.fromEntries(additions.map(([key],i)=>[key,relics.length+i]));
+relics.push(...additions);
+const risky=i=>!!relics[i][3];
+const encounters=[
+ ['月井','饮下井水','献上记忆','最大生命 −9，以后每回合额外获得 3 点护盾。','井水护符','每回合开始获得 3 点护盾。'],
+ ['断剑冢','就地休息','重铸断剑','损失 10 点生命，之后普通斩击每段伤害 +4。','断剑','普通斩击每段伤害 +4。'],
+ ['黑市马车','领取补给','交换宝物','','',''],
+ ['萤火神龛','借火取暖','带走萤火','最大生命 −8，之后每场首回合行动力 +1。','萤火','每场首回合行动力 +1。']
+];
+const enemies=[
+ [],
+ ['穿叶箭','穿林蓄射','倒刺','藤甲',['charge','counter','ward','hit','hit']],
+ ['星火','陨星','星反','月幕',['charge','charge','ward','hit','counter']],
+ ['重锤','裂地','盾反','铁壁',['charge','ward','counter','ward','hit']],
+ ['突袭','绝影斩','反刃','影衣',['counter','charge','hit','counter','hit']],
+ ['王之剑','月蚀','帝王反击','金冠',['charge','counter','ward','hit']]
+];
+const BAL={hp:[58,76,98,116,165],attack:[18,23,27,29,33],life:72,recovery:5};
+function rand(s){
+ let a=s.rng=(s.rng+0x6D2B79F5)>>>0;
+ let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);
+ return ((t^t>>>14)>>>0)/4294967296
+}
+function shuffle(s,a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(rand(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const owns=(s,i)=>s.items.includes(i),gift=(s,i)=>s.gifts.includes(i);
+const cap=s=>3+Number(owns(s,7)&&s.turn%2===0)+Number(gift(s,3)&&s.turn===1)
+ +(owns(s,R.hourglass)?(s.turn%2?1:-1):0)+(s.drumAP||0)+(s.windAP||0);
+const healing=(s,n)=>owns(s,R.chalice)?Math.floor(n/2):n;
+function heal(s,n){
+ const actual=Math.min(healing(s,n),s.max-s.hp);
+ s.hp+=actual;
+ return actual
+}
+const pool=(s,normalOnly=false)=>shuffle(s,relics.map((_,i)=>i).filter(i=>!owns(s,i)&&(!normalOnly||!risky(i))));
+function rewards(s){
+ // Keep one safe option and one gamble in the three random drops.
+ const available=pool(s),choices=available.slice(0,3);
+ if(choices.every(i=>risky(i)===risky(choices[0]))){
+  const alternative=available.find(i=>risky(i)!==risky(choices[0]));
+  if(alternative!==undefined)choices[2]=alternative
+ }
+ return choices
+}
+function fresh(seed,nightmare=false){
+ const s={rng:seed,seed,nightmare,stage:0,hp:BAL.life,max:BAL.life,items:[],gifts:[],moves:[],oldShieldMoves:0,total:0,turn:0,actions:0,breaks:0};
+ s.route=[...shuffle(s,[1,2,3,4]),5];s.events=shuffle(s,[0,1,2,3]).slice(0,2);
+ enter(s);return s
+}
+// A resumed run can contain decisions made before the 2.2.1 buckler change.
+// Decisions are appended before resolving enemy damage.
+const keepsShield=s=>owns(s,R.buckler)&&(!s.oldShieldMoves||s.moves.length>s.oldShieldMoves);
+function enter(s){
+ s.turn=0;s.swaps=0;s.swap=true;s.eMax=BAL.hp[s.stage]+(s.nightmare?4:0);s.ehp=s.eMax;s.armor=0;s.phase='play';s.pattern=[];s.enemyMove=null;
+ nextTurn(s);s.log=['迷雾初起 · 留意对方的下一招','萤火溪 · 林间传来脚步声','旧石桥 · 迎战守桥人','月影关 · 城门就在前方','月眠城 · 国王拔出了佩剑'][s.stage];
+}
+function drawMove(s){
+ let id=s.route[s.stage],e=enemies[id],a=s.pattern;
+ if(!a.length)a=s.pattern=shuffle(s,e[4]);
+ const prev=s.enemyMove?.type;
+ if(a[0]===prev){const at=a.findIndex(x=>x!==prev);if(at>0)[a[0],a[at]]=[a[at],a[0]]}
+ const type=a.shift(),rage=id===5&&s.ehp<=70,late=Math.max(0,s.turn-5)*3;
+ const base=BAL.attack[s.stage]+(s.nightmare?2:0)+(rage?4:0)+late+Math.floor(rand(s)*3)-1;
+ const dmg={hit:base,charge:base+11+s.stage,counter:base-3,ward:base-5}[type];
+ const need=[24,26,27,28,30][s.stage];
+ return {type,name:e[{hit:0,charge:1,counter:2,ward:3}[type]],base:dmg,rage,late,need,
+ armor:type==='ward'?7+s.stage*2+(id===3?3:0):0,retaliate:10+s.stage};
+}
+function nextTurn(s,carry=0,mirror=0,drumAP=0){
+ s.phase='play';s.turn++;s.total++;s.used=[];s.strikes=0;s.power=0;
+ s.windAP=0;s.drumAP=drumAP;s.mirror=mirror;s.carry=carry;
+ s.swapped=false;s.springUsed=false;s.gloveUsed=false;
+ if(owns(s,R.bell))s.swap=true;
+ s.ap=cap(s);
+ s.def=carry+3*gift(s,0)+5*owns(s,R.chalice);
+ if(owns(s,4)&&s.turn>1)heal(s,2);
+ drawSkills(s);s.enemyMove=drawMove(s);
+ // One draw per turn. Map the same upper/lower halves as existing seeded runs.
+ s.dieFace=owns(s,R.die)?6-Math.floor(rand(s)*6):0;
+ s.roll=s.dieFace===0?0:s.dieFace>=4?8:-6
+}
+function drawSkills(s){
+ s.heavy=shuffle(s,[0,1,2,3,4].filter(v=>v!==s.heavy))[0];
+ s.special=shuffle(s,[5,6,7,8,9,10].filter(v=>v!==s.special))[0];
+}
+const swapPrice=s=>owns(s,R.bell)&&s.swaps>0?4:0;
+function canSwap(s){
+ return s.phase==='play'&&s.swap&&!s.used.length&&s.hp>swapPrice(s)
+}
+function swap(s){
+ if(!canSwap(s))return false;
+ s.moves?.push(4);
+ const price=swapPrice(s);
+ s.windAP=Number(!s.swaps&&owns(s,R.feather));
+ s.swaps=(s.swaps||0)+1;s.swapped=true;s.swap=false;
+ s.hp-=price;s.ap+=s.windAP;drawSkills(s);
+ s.log=['已换招',price?'生命 −4':'',s.windAP?'行动力 +1':'',owns(s,R.bell)?'首击 +6':'本场机会已用完'].filter(Boolean).join(' · ');
+ return true
+}
+function intent(s){
+ const a=s.enemyMove,charged=a.type==='charge',hammer=charged&&owns(s,R.maul);
+ const need=a.need-8*hammer,broken=charged&&s.power>=need,angry=a.type==='counter'&&s.strikes>=2;
+ const damage=broken?0:a.base+(angry?a.retaliate:0)+8*hammer;
+ const unblocked=Math.max(0,damage-s.def),glass=unblocked&&owns(s,R.glass)?7:0;
+ return {...a,need,broken,angry,damage,unblocked,glass,loss:unblocked+glass,hammer}
+}
+// Preview and resolution share one calculation. Per-skill bonuses follow all hits.
+function hand(s){
+ const has=i=>owns(s,i),low=s.hp*2<=s.max,first=!s.strikes;
+ const perHit=2*has(0)+6*(has(5)&&s.turn===1)+5*(has(8)&&low);
+ const perSkill=6*has(R.dagger)+7*has(R.glass)+(s.roll||0)
+  +(has(R.mask)?(first?10:-6):0)+(has(R.fangs)?(first?-4:s.strikes===1?FANGS_SECOND_BONUS:0):0)
+  +(has(R.mark)?(s.ehp*2<=s.eMax?9:-3):0)
+  +(first?(s.mirror||0)+6*(has(R.bell)&&s.swapped===true):0)
+  +6*(s.ap===1&&has(13));
+ function card(slot,name,icon,dmg,count=1,cost=1,guard=0,restore=0,tip=''){
+  const boots=slot===3&&has(12),attack=!!(dmg||boots),heavy=cost===2,discount=heavy&&has(R.rune);
+  const total=attack?Math.max(0,(dmg+perHit)*count+6*boots+perSkill+7*(heavy&&has(3))-8*discount):0;
+  const price=attack&&has(R.dagger)?2:0,strip=attack&&first&&has(R.nail)?Math.min(8,s.armor):0;
+  const glove=count>1&&!s.gloveUsed&&has(R.glove);
+  // A skill heals after its own life cost, before any secondary relic healing.
+  const hpGain=Math.min(s.max-s.hp+price,healing(s,restore));
+  const spring=hpGain>0&&!s.springUsed&&has(R.spring);
+  guard+=3*(attack&&first&&has(11))+4*glove+5*spring;
+  const limit=slot===3&&has(R.eye)?2:1;
+  const remaining=limit-s.used.filter(k=>k===slot).length;
+  return {name,icon,total,count,cost:cost-Number(discount),guard,heal:healing(s,restore),restore,tip,attack,
+   price,strip,glove,spring,limit,remaining,sealed:slot===0&&has(R.eye)}
+ }
+ const basic=card(0,'斩击','blade',9+4*gift(s,1),has(9)?2:1);
+ const block=Math.max(0,(has(R.buckler)?5:12)+5*has(1)+(has(R.wolf)?(low?9:-3):0)-3*has(R.mirror));
+ const guard=card(1,'格挡','shield',6*has(6),1,has(R.buckler)?0:1,block);
+ const [h,i]=skills[s.heavy], [n,m]=skills[s.special];
+ const big=[
+  ()=>card(2,h,i,24,1,2),
+  ()=>card(2,h,i,s.armor?32:21,1,2,0,0,'有盾时 +11'),
+  ()=>card(2,h,i,7,3,2),
+  ()=>card(2,h,i,18,1,2,7),
+  ()=>card(2,h,i,19,1,2,0,4)
+ ][s.heavy]();
+ const [d,c,g,r,t]=[
+  [s.ehp*2<=s.eMax?18:10,1,0,0,'敌≤半血 +8'],[6,1,0,5,''],[7,1,6,0,''],[6,2,0,0,''],[0,1,0,9,''],[s.used.length?7:15,1,0,0,'先手 +8']
+ ][s.special-5];
+ const quick=card(3,n,m,d,c,1,g,r,t);
+ return [basic,guard,big,quick]
+}
+function legal(s,k,cards){
+ if(s.phase!=='play'||!Number.isInteger(k)||k<0||k>3)return false;
+ const c=(cards||hand(s))[k];
+ return !c.sealed&&c.remaining>0&&s.ap>=c.cost&&s.hp>c.price
+}
+function move(s,k){
+ const cards=hand(s);
+ if(!legal(s,k,cards))return null;
+ s.moves?.push(k);
+ const c=cards[k],prior=intent(s);
+ s.used.push(k);s.actions++;s.ap-=c.cost;s.hp-=c.price;s.def+=c.guard;
+ if(c.glove)s.gloveUsed=true;
+ if(c.spring)s.springUsed=true;
+ s.armor-=c.strip;
+ const blocked=Math.min(s.armor,c.total),shieldHit=blocked+c.strip;s.armor-=blocked;
+ const hurt=Math.min(s.ehp,c.total-blocked);s.ehp-=hurt;
+ if(c.attack){s.power+=c.total;s.strikes++}
+ const after=intent(s),broke=after.broken&&!prior.broken;
+ if(broke)s.breaks++;
+ const restored=heal(s,c.restore)+(broke&&owns(s,10)?heal(s,6):0);
+ s.log=c.name+' · '+[c.price?'耗血 '+c.price:'',hurt?'伤害 '+hurt:'',shieldHit?'破盾 '+shieldHit:'',c.guard?'盾 +'+c.guard:'',restored?'回血 '+restored:''].filter(Boolean).join('  ');
+ if(!c.attack&&!restored&&!c.guard)s.log=c.heal?'生命已满':'格挡值为 0';
+ if(broke)s.log='打断「'+after.name+'」 · '+(owns(s,R.drum)?'战鼓响起，下回合行动力 +1':'本回合免伤');
+ if(!s.ehp){
+  if(s.stage===4)s.phase='won';
+  else{s.restored=heal(s,BAL.recovery);s.phase='loot';s.choices=rewards(s)}
+ }else{
+  const next=hand(s);
+  if(!next.some((_,j)=>legal(s,j,next)))s.phase='enemy'
+ }
+ return {c,hurt,restored,shieldHit,broke}
+}
+function retaliate(s){
+ if(s.phase!=='play'&&s.phase!=='enemy')return;
+ s.moves?.push(5);
+ const a=intent(s),hurt=a.loss,remaining=Math.max(0,s.def-a.damage);
+ const carry=keepsShield(s)?remaining:owns(s,R.crystal)?Math.min(6,remaining):0;
+ const mirror=owns(s,R.mirror)?Math.min(12,a.unblocked):0;
+ const drum=Number(a.broken&&owns(s,R.drum));
+ s.hp=Math.max(0,s.hp-hurt);s.armor=a.armor;s.def=0;
+ if(!s.hp){s.phase='lost';s.cause={name:a.name,damage:a.damage,def:a.damage-a.unblocked,hurt,glass:a.glass,type:a.type,angry:a.angry}}
+ else{
+  nextTurn(s,carry,mirror,drum);
+  s.log=[a.name,a.broken?'已打断':hurt?'生命 −'+hurt:'完全格挡',a.glass?'含王冠 −7':'',a.armor?'敌盾 +'+a.armor:'',carry?'留盾 '+carry:'',drum?'战鼓 +1':''].filter(Boolean).join(' · ')
+ }
+ return {hurt,a}
+}
+function add(s,i){
+ s.items.push(i);
+ if(i===2){s.max+=16;heal(s,24)}
+ if(i===R.contract){
+  s.max-=16;s.hp=Math.min(s.hp,s.max);
+  s.market={source:s.phase,options:pool(s,true).slice(0,3),chosen:[]};
+  s.phase='market'
+ }
+}
+function advance(s){s.stage++;enter(s)}
+function afterLoot(s){
+ if(s.stage===1||s.stage===3){
+  s.phase='event';s.event=s.events[(s.stage-1)/2];s.offer=s.event===2?pool(s)[0]:null
+ }else advance(s)
+}
+function loot(s,i){
+ if(s.phase!=='loot'||!s.choices.includes(i))return false;
+ s.moves?.push(10+i);
+ add(s,i);s.choices=[];
+ if(!s.market)afterLoot(s);
+ return true
+}
+function chooseMarket(s,i){
+ if(s.phase!=='market'||!s.market.options.includes(i))return false;
+ const sel=s.market.chosen,at=sel.indexOf(i);
+ if(at>=0)sel.splice(at,1);
+ else if(sel.length<2)sel.push(i);
+ else return false;
+ return true
+}
+function claimMarket(s){
+ if(s.phase!=='market')return false;
+ const {chosen,source,options}=s.market;
+ if(chosen.length!==2||new Set(chosen).size!==2||chosen.some(i=>!options.includes(i)||risky(i)||owns(s,i)))return false;
+ s.moves?.push(8,chosen[0],chosen[1]);
+ for(const i of chosen)add(s,i);
+ delete s.market;
+ if(source==='loot')afterLoot(s);else advance(s);
+ return true
+}
+function event(s,take){
+ if(s.phase!=='event')return false;
+ if(!take)heal(s,14);
+ else {
+  if(s.event===1||s.event===2){let price=s.event===2?8:10;if(s.hp<=price)return false;s.hp-=price}
+  else {s.max-=s.event===0?9:8;s.hp=Math.min(s.hp,s.max)}
+  if(s.event===2)add(s,s.offer);else s.gifts.push(s.event)
+ }
+ s.moves?.push(take?7:6);
+ if(!s.market)advance(s);return true
+}
+// The server replays the seed and decisions, never accepting scores from clients.
+function replay(seed,nightmare,moves,oldShieldMoves=0){
+ if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||typeof nightmare!=='boolean'||!Array.isArray(moves)||moves.length>512||
+    !moves.every(k=>Number.isInteger(k)&&k>=0&&k<46))return null;
+ if(!Number.isInteger(oldShieldMoves)||oldShieldMoves<0||oldShieldMoves>moves.length)return null;
+ const run=fresh(seed,nightmare);
+ run.oldShieldMoves=oldShieldMoves;
+ for(let i=0;i<moves.length;i++){
+  const k=moves[i];
+  const ok=k<4?move(run,k):k===4?swap(run):k===5?retaliate(run):
+   k===6||k===7?event(run,k===7):
+   k===8?chooseMarket(run,moves[++i])&&chooseMarket(run,moves[++i])&&claimMarket(run):
+   k>=10&&loot(run,k-10);
+  if(!ok)return null
+ }
+ return ['won','lost'].includes(run.phase)?run:null
+}
+const progress=s=>s.phase==='won'?500:100*s.stage+Math.floor(100*(s.eMax-s.ehp)/s.eMax);
+return {fresh,replay,progress,swap,canSwap,swapPrice,healing,chooseMarket,claimMarket,R,risky,hand,move,retaliate,legal,intent,roles,relics,cap,loot,event,encounters,BAL};
+})();
+if(typeof module!=='undefined')module.exports=Battle;
+
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {roles,relics,encounters,R,risky}=Battle,storeKey='moon-knight-challenge-v2';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const freshRun=(night=false)=>Battle.fresh(crypto.getRandomValues(new Uint32Array(1))[0],night);
+let s=get(storeKey,null)||freshRun(),muted=get('quietMoon',false),audio=null,mode='',busy=false;
+if(!s.moves&&s.phase==="play"&&!s.stage&&!s.actions&&s.total===1&&s.swap)s.moves=[];
+// Preserve the exact pre-update turn history when the server verifies an existing save.
+if(s.oldShieldMoves==null)s.oldShieldMoves=s.items.includes(R.buckler)&&s.moves?s.moves.length:0;
+const save=()=>put(storeKey,s);
+const difficulty=()=>s.nightmare?'噩梦':'险境';
+function tone(freq,dur,type='sine',vol=.05,delay=0,end=freq){
+ if(muted)return;
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.02)}catch{}
+}
+function ding(){[392,523,659,784].forEach((v,i)=>tone(v,.35,'triangle',.1,i*.095))}
+function soundUI(){$('sound').innerHTML=ic(muted?'mute':'sound');$('sound').title=muted?'开启音效':'关闭音效';$('sound').setAttribute('aria-label',$('sound').title)}
+$('sound').onclick=()=>{muted=!muted;put('quietMoon',muted);soundUI();tone(660,.17)};
+const sheet=new Image();
+function sprites(){
+ if(!sheet.naturalWidth)return;
+ const crop=[[0,0,509,495],[520,0,500,495],[1040,0,488,495],[0,508,500,506],[523,524,453,493],[990,500,545,520]];
+ for(let [key,n] of [['hero',0],['enemy',s.route[s.stage]]]){
+ const c=$(key).querySelector('canvas'),ctx=c.getContext('2d');if(c.dataset.n===String(n))continue;
+ c.dataset.n=n;ctx.clearRect(0,0,160,160);ctx.save();if(n){ctx.translate(160,0);ctx.scale(-1,1)}
+ let [x,y,w,h]=crop[n],ratio=(n===5?160:150)/Math.max(w,h);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sheet,x,y,w,h,(160-w*ratio)/2,160-h*ratio,w*ratio,h*ratio);ctx.restore()
+ }
+}
+// Keep combat responsive while a slow connection loads or retries the artwork.
+const forestSheet=new Image();
+function loadSceneArt(image,path,ready){
+ let retries=0,waiting=false,complete=false;
+ const request=()=>{waiting=false;image.src=path+(retries?'?retry='+retries:'')};
+ image.onload=()=>{complete=true;ready()};
+ image.onerror=()=>{
+  if(complete||waiting||retries>=2)return;
+  waiting=true;
+  const delay=[800,2800][retries++];
+  setTimeout(request,delay)
+ };
+ globalThis.addEventListener?.('online',()=>{
+  if(!complete&&!waiting&&image.complete&&!image.naturalWidth){
+   retries=0;request()
+  }
+ });
+ request()
+}
+loadSceneArt(sheet,'heroes.webp',sprites);
+loadSceneArt(forestSheet,'forest.webp',()=>{
+ document.documentElement.style.setProperty('--forest-image','url("'+forestSheet.src+'")')
+});
+const modal=$('modal');
+const has=i=>s.items.includes(i);
+const sign=n=>n>0?'+'+n:'−'+Math.abs(n);
+// Each turn gets one animation, even if the new roll matches the last one.
+// Restoring a saved turn never rolls the die or replays its animation.
+let shownTurn=s.total;
+function renderDie(){
+ const el=$('roll'),fresh=shownTurn!==s.total;
+ shownTurn=s.total;
+ el.hidden=!s.roll;
+ if(!s.roll){el.innerHTML='';return}
+ if(!fresh&&el.innerHTML)return;
+ const label='恶魔骰子 · 第 '+s.turn+' 回合'+(s.dieFace?'掷出 '+s.dieFace+' 点':'')+' · 攻击伤害 '+sign(s.roll);
+ el.title=label;
+ el.setAttribute('aria-label',label);
+ el.className=(s.roll>0?'lucky ':'')+(fresh?'toss':'');
+ el.innerHTML=ic(s.dieFace?'die'+s.dieFace:'die')+'<b>'+sign(s.roll)+'</b>'
+}
+function describe(c){
+ if(c.sealed)return '混沌之眼已封印';
+ if(!c.remaining)return '本回合已使用';
+ if(c.price>=s.hp)return '生命不足，需留 1 血';
+ const dmg=c.count>1&&c.total%c.count===0?c.total/c.count+'×'+c.count:c.total;
+ return [c.attack?dmg+' 伤害':'',c.strip?'破盾 '+c.strip:'',c.guard?c.guard+' 盾':'',c.heal?'回 '+c.heal+' 血':'',c.price?'耗 '+c.price+' 血':''].filter(Boolean).join(' · ')||'0 盾'
+}
+function advice(it){
+ if(it.type==='charge')return it.broken?'已打断 · 这回合对方无法出手':'蓄力 · 再打 '+(it.need-s.power)+' 点可打断'+(it.hammer?'，失败增伤 8 已计入':'，破盾也算');
+ if(it.type==='counter')return it.angry?'反制已触发 · 敌方伤害 +'+it.retaliate:
+ (s.strikes?'反制 · 再用攻击技':'反制 · 本回合用两招攻击')+'，敌方伤害 +'+it.retaliate;
+ if(it.type==='ward')return '架盾 · 对方出手后获得 '+it.armor+' 点护盾';
+ if(it.rage)return '狂暴 · 国王每招伤害 +4，已计入预告';
+ if(it.late)return '久战 · 敌方伤害 +'+it.late+'，已计入预告';
+ if(has(R.buckler))return '直击 · 回合结束保留余盾，换敌人时清空';
+ return has(R.crystal)?'直击 · 最多保留 6 点余盾到下回合':'直击 · 格挡可抵消伤害，回合结束清盾'
+}
+function render(){
+ const it=Battle.intent(s),enemy=s.route[s.stage],cards=Battle.hand(s),lock=busy||s.phase!=='play';
+ sprites();
+ const art=document.querySelector('.art');
+ if(art.dataset.stage!==String(s.stage)){
+ art.dataset.stage=s.stage;art.style.filter=['none','hue-rotate(-18deg)','hue-rotate(25deg)','hue-rotate(42deg)','hue-rotate(72deg) saturate(1.22)'][s.stage];
+ }
+ $('foe').textContent=roles[enemy];$('rank').textContent=enemy===5?(it.rage?'狂暴':'首领'):'Lv. '+(s.stage+1);$('lv').textContent=difficulty();
+ for(let id of ['hp','ehp']){let max=id==='hp'?s.max:s.eMax;$(id).style.width=100*s[id]/max+'%';$(id+'Text').textContent=s[id]+' / '+max}
+ const loss=it.loss;
+ renderDie();
+ $('def').innerHTML=ic('shield')+s.def+' · '+(loss>=s.hp?'致命 '+loss:loss?'将受 '+loss:'免伤');
+ if(it.glass)$('def').innerHTML+='<span class="glass">含王冠 7</span>';
+ $('def').classList.toggle('fatal',loss>=s.hp);
+ $('intent').innerHTML=(s.armor?ic('shield')+s.armor+' ':'')+ic(it.type==='charge'?'flame':it.type==='counter'?'twin':'blade')+it.name+' '+it.damage;
+ $('intent').classList.toggle('broken',it.broken);
+ $('turn').textContent='第 '+s.turn+' 回合';$('count').textContent=s.items.length+s.gifts.length;
+ $('ap').classList.toggle('dense',Battle.cap(s)>4);
+ $('ap').innerHTML=Array.from({length:Battle.cap(s)},(_,i)=>'<i class="'+(i>=s.ap?'empty':'')+'">'+tile('gem')+'</i>').join('');
+ $('ap').setAttribute('aria-label','剩余 '+s.ap+' 点行动力');
+ $('route').innerHTML=s.route.map((r,j)=>(j?'<em></em>':'')+'<b class="'+(j<s.stage?'done':j===s.stage?'on':'')+'">'+(j<s.stage?'✓':r===5?ic('crown'):j+1)+'</b>').join('');
+ $('rule').textContent=advice(it);$('rule').className=it.broken?'ok':it.type;
+ $('log').textContent=enemy===5&&s.ehp<=70&&!it.rage&&s.ehp>0?'下回合狂暴 · 国王攻击永久 +4':s.log;
+ if(s.dieFace&&s.phase==='play'&&!s.used.length&&!s.swapped){
+  const rollText='掷出 '+s.dieFace+' 点 · 攻击 '+sign(s.roll);
+  $('log').textContent=s.turn===1?'恶魔骰子'+rollText:rollText+' ｜ '+s.log
+ }
+ if(s.mirror&&!s.strikes&&!s.swapped)$('log').textContent+=' · 镜甲首击 +'+s.mirror;
+ $('hand').innerHTML=cards.map((c,j)=>{
+  const info=describe(c),available=c.remaining&&!c.sealed&&s.hp>c.price;
+  const hint=available&&c.tip?'<span class="condition">'+c.tip+'</span>':'';
+  const count=c.limit>1?' <em>'+c.remaining+'/'+c.limit+'</em>':'';
+  const energy=c.sealed?'封印':ic('gem')+c.cost;
+  const label=c.name+(c.sealed?'':' 消耗'+c.cost+' 行动力 ')+info+(available?' '+c.tip:'')+(c.limit>1?' 剩余'+c.remaining+'次':'');
+  return '<button class="skill" '+(lock||!Battle.legal(s,j,cards)?'disabled':'')+' data-k="'+j+'" aria-label="'+label+'">'+ic(c.icon)+'<span><b>'+c.name+count+'</b><small>'+info+hint+'</small></span><span class="cost">'+energy+'</span></button>'
+ }).join('');
+ $('end').disabled=lock;$('ranks').disabled=$('bag').disabled=$('help').disabled=busy;
+ const price=Battle.swapPrice(s);
+ $('swap').disabled=lock||!Battle.canSwap(s);
+ $('swap').textContent=!s.swap?'已换':price?'换招 −4血':'换招';
+ $('swap').classList.toggle('blood',!!(s.swap&&price));
+ $('swap').title=(has(R.bell)?'每回合一次，首击伤害 +6。':'每场一次。')+'出招前重抽后两招。'+(price?'消耗 4 点生命，至少保留 1 点。':'本次免费。')+(has(R.feather)&&!s.swaps?'行动力 +1。':'')
+}
+function openBox(key,title,body){
+ mode=key;modal.innerHTML='<h2>'+title+'</h2>'+body;if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+const button=(text,act,gold=false)=>'<button class="'+(gold?'gold':'')+'" data-act="'+act+'">'+text+'</button>';
+const choice=(name,desc,icon,value,disabled=false)=>'<button class="row" data-act="'+value+'" '+(disabled?'disabled':'')+'>'+ic(icon)+'<span><b>'+name+'</b>'+desc+'</span></button>';
+function description(i){
+ const [,name,benefit,penalty,build]=relics[i];
+ return '<span class="relicText"><b>'+name+
+  (penalty?'<em class="risk">双刃剑</em>':'')+(build?'<em>'+build+'</em>':'')+
+  '</b>'+benefit+(penalty?'<span class="penalty">'+penalty+'</span>':'')+'</span>'
+}
+function row(i,kind=''){
+ const body=ic(relics[i][0])+description(i);
+ if(!kind)return '<div class="row">'+body+'</div>';
+ const market=kind==='market',on=market&&s.market.chosen.includes(i);
+ const attr=market?' aria-pressed="'+on+'" '+(!on&&s.market.chosen.length===2?'disabled':''):'';
+ return '<button class="row'+(market?' multi':'')+'" data-act="r'+i+'"'+attr+'>'+body+(market?'<span class="tick">'+(on?'✓':'')+'</span>':'')+'</button>'
+}
+function inventory(){
+ return s.items.map(i=>row(i)).join('')+s.gifts.map(i=>'<div class="row">'+ic('crest')+'<span><b>'+encounters[i][4]+'</b>'+encounters[i][5]+'</span></div>').join('')
+}
+function bag(){
+ openBox('bag','随身遗物',button('返回战斗','back',true)+
+  (inventory()||'<p>打赢第一战后，可以从三件遗物中选择一件。</p>')+
+  button('遗物图鉴 · '+relics.length+' 件','codex'))
+}
+function codex(risk=true){
+ const entries=relics.map((v,i)=>i).filter(i=>risky(i)===risk);
+ openBox('codex','遗物图鉴','<div class="tabs">'+button('返回','bag')+
+  button('双刃剑 · 16','risk',risk)+button('普通 · 20','safe',!risk)+'</div>'+
+  entries.map(i=>row(i)).join('')+button('返回随身遗物','bag'))
+}
+function eventBox(){
+ const [name,safe,risk,detail]=encounters[s.event],deal=s.event===2?relics[s.offer]:null;
+ const line=deal?'损失 8 点生命，获得「'+deal[1]+'」。'+deal[2]+(deal[3]?'<span class="penalty">双刃剑 · '+deal[3]+'</span>':''):detail;
+ let disabled=s.event===2?s.hp<=8:s.event===1&&s.hp<=10;
+ openBox('event','奇遇 · '+name,'<p>生命 '+s.hp+' / '+s.max+'　·　即将迎战'+roles[s.route[s.stage+1]]+'</p>'+
+ choice(safe,'回复 '+Battle.healing(s,14)+' 点生命。','potion','rest')+choice(risk,line+(disabled?' 生命不足。':''),deal?deal[0]:'crest','trade',disabled)+'<p>选择后进入下一战。</p>')
+}
+function marketBox(){
+ const n=s.market.chosen.length;
+ openBox('market','黑市契约','<p>生命上限已降低 16 点，现为 '+s.max+' 点。<br>选取两件普通遗物，再点一次可取消。</p>'+
+  s.market.options.map(i=>row(i,'market')).join('')+
+  '<button class="gold" data-act="claim" '+(n!==2?'disabled':'')+'>收下遗物　'+n+' / 2</button>')
+}
+function showPhase(){
+ // A saved post-fight choice must also be presented when resuming a run.
+ if(s.phase==='event')return eventBox();
+ if(s.phase==='market')return marketBox();
+ if(s.phase==='loot')openBox('loot','胜利 · 挑选遗物','<p>生命 '+s.hp+' / '+s.max+(s.restored?'（+'+s.restored+'）':'')+' · 下一战 '+roles[s.route[s.stage+1]]+'</p>'+
+ s.choices.map(i=>row(i,'loot')).join('')+'<p>三选一，效果持续到本次冒险结束。</p>'+
+ (s.items.length?'<details><summary>查看随身遗物</summary>'+inventory()+'</details>':''));
+ if(['won','lost'].includes(s.phase)){
+ if(typeof rememberRun==='function')rememberRun();
+ const won=s.phase==='won',a=s.cause;
+ let desc=won?'国王收起了佩剑。天亮了，六只奶娃一起回家吃早饭。':
+ roles[s.route[s.stage]]+'的「'+a.name+'」造成 '+a.damage+' 点伤害，护盾抵消 '+a.def+' 点，'+(a.glass?'玻璃王冠额外扣 7 点，':'')+'共失去 '+a.hurt+' 点生命。';
+ const hint=won?'':a.angry?'反制时只用一个带伤害的技能。带荆棘甲的格挡也算攻击。':a.type==='charge'?'蓄力时优先打断。开招前可以点「换招」再试一次。':'试试在关键回合先算斩杀线，保留行动力用于格挡。';
+ openBox('result',won?'月眠城的晨光':'骑士奶娃倒下了','<p>'+desc+'</p><p>'+hint+'</p><p><strong>'+difficulty()+' · 通过 '+(won?5:s.stage)+' / 5 关</strong>　'+s.total+' 回合　打断 '+s.breaks+' 次</p><p>'+s.items.map(i=>relics[i][1]).join(' · ')+'</p>'+'<div class="pair">'+button('分享海报','poster')+button('在线排行榜','rank')+'</div>'+button('再来一局 · '+difficulty(),'new',true)+button(s.nightmare?'切换到险境':'挑战噩梦','switch')+'<div class="signed">b站ramb1e-</div>')
+ }
+}
+$('bag').onclick=bag;
+$('help').onclick=()=>{
+ const legacy=get('moon-knight4',null);
+ openBox('help','冒险手册','<p>V2.2.1 · '+difficulty()+' · 第 '+(s.stage+1)+' 战</p>'+button('继续战斗','back',true)+
+ '<section><p><strong>出招</strong>　蓝水晶是行动力。斩击与格挡固定，后两招每回合重抽。默认每招每回合限用一次，无招可用时自动结束回合。</p>'+
+ '<p><strong>换招</strong>　每场有一次免费机会。在任意回合出招前，可重抽后两招。敌人的行动与骰子结果保持不变。</p>'+
+ '<p><strong>蓄力</strong>　单回合打够指定伤害可跳过敌方攻击，打在护盾上也算。多段伤害相加。</p>'+
+ '<p><strong>反制</strong>　使用第二个带伤害的技能会提高对方本回合的伤害。多段攻击只算一招。带荆棘甲的格挡也算攻击。</p>'+
+ '<p><strong>攻防</strong>　默认在敌人行动后清盾。永冻冰晶最多保留 6 点到下回合。持有残破圆盾时，回合结束保留全部余盾，换敌人时清空。追击在敌方生命不超过一半时增加 8 点伤害，疾刺在本回合第一招使用时增加 8 点。卡面数值已算入全部加成。</p>'+
+ '<p><strong>久战</strong>　每场从第 6 回合起，对方每回合再加 3 点伤害。国王降至 70 血或以下，从下回合起额外增加 4 点。预告包含这些加成。</p>'+
+ '<p><strong>遗物</strong>　打开「遗物」可查看全部 36 件图鉴。双刃剑的代价以粉色标出。每招加成只算一次，每段加成按攻击段数计算。主动耗血需至少留下 1 点生命。</p>'+
+ '<p><strong>旅途</strong>　过关回复 '+Battle.healing(s,Battle.BAL.recovery)+' 点生命。第 2、4 战后有随机奇遇。噩梦难度的每个敌人额外增加 4 点生命和 2 点攻击。</p>'+
+ '<p>进度保存在当前浏览器。键盘 1–4 出招，空格结束回合，R 换招。</p></section>'+
+ button('重新开始','confirm')+button(s.nightmare?'切换到险境':'挑战噩梦','difficulty')+(legacy&&['play','loot'].includes(legacy.phase)?button('继续旧版存档','old'):''))
+};
+function optionalPanel(action){
+ if(action==='rank'&&typeof openRanks==='function')return openRanks(s.nightmare);
+ if(action==='poster'&&typeof openPoster==='function')return openPoster();
+ const result=s.phase==='lost'||s.phase==='won';
+ openBox('unavailable','网络不稳定','<p>战报和排行榜还没加载好。可以继续游戏，联网后刷新页面再试。</p>'+button(result?'返回结算':'继续战斗','resume',true))
+}
+$('ranks').onclick=()=>{if(!busy&&!modal.open)optionalPanel('rank')};
+modal.oncancel=e=>{
+ if(mode==='unavailable'&&s.phase!=='play'){e.preventDefault();showPhase();return}
+ if(mode==='poster'||mode==='ranking'){e.preventDefault();socialBack();return}
+ if(['loot','result','event','market'].includes(mode))e.preventDefault()};
+modal.onclick=e=>{
+ let target=e.target.closest('button'),a=target?.dataset.act;if(!a||target.disabled)return;
+ if(a==='rank'||a==='poster'){optionalPanel(a);return}
+ if(mode==='ranking'||mode==='poster'){socialAction(a);return}
+ if(a==='codex'||a==='safe'||a==='risk'){codex(a!=='safe');return}
+ if(a==='bag'){bag();return}
+ if(mode==='market'){
+  if(a==='claim'){if(!Battle.claimMarket(s))return;ding()}
+  else if(a[0]==='r'){
+   if(Battle.chooseMarket(s,+a.slice(1))){save();marketBox();tone(610,.09)}
+   return
+  }else return
+ }
+ if(a==='confirm'||a==='difficulty'){
+ let diff=a==='difficulty';
+ openBox('confirm',diff?'切换难度？':'重新开始？','<p>放弃本局进度，重新抽取敌人、技能和奇遇。</p>'+button('继续战斗','back',true)+button(diff?'确认切换':'确认重开',diff?'switch':'new'));return}
+ if(a==='old'){location.href='classic.html';return}
+ if(a==='new'||a==='switch'){s=freshRun(a==='switch'?!s.nightmare:s.nightmare);ding()}
+ if(mode==='loot'&&a[0]==='r'){if(!Battle.loot(s,+a.slice(1)))return;ding()}
+ if(mode==='event'){if(!Battle.event(s,a==='trade'))return;ding()}
+ save();render();
+ // Keep the dialog open when chaining a reward, contract and encounter.
+ if(s.phase==='play')modal.close();else showPhase()
+};
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+function attackAnim(who){
+ let dir=who==='hero'?1:-1;
+ $(who).animate([{transform:'translateX(0)'},{transform:'translateX('+(-dir*3)+'vw)',offset:.24},{transform:'translateX('+dir*16+'vw) translateY(-5%)',offset:.51},{transform:'translateX(0)'}],{duration:370,easing:'ease-out'})
+}
+function hit(who,txt,col,slash=false,offset=0){
+ const el=$(who),rect=el.getBoundingClientRect(),field=$('fx').getBoundingClientRect();
+ let x=parseFloat(getComputedStyle(el).left),y=rect.top-field.top+rect.height*.53+offset;
+ effects.push({x,y,t:performance.now(),txt,col,slash,seeds:Array.from({length:20},()=>[Math.random()*6.28,Math.random()*80+15])});
+ if(slash)el.animate([{filter:'brightness(2.5)',transform:'translateX(-4px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'none',filter:'none'}],240)
+}
+// Resolve a tap immediately. Only lock controls once the turn is committed.
+function use(k){
+ if(busy||modal.open||!Battle.legal(s,k))return;
+ const {c,hurt,restored,shieldHit,broke}=Battle.move(s,k);
+ if(c.price)hit('hero','−'+c.price+' 血','#ff9aa9',false,36);
+ if(c.guard){hit('hero','盾 +'+c.guard,'#86eaff');tone(320,.2,'triangle',.1,0,620)}
+ if(restored){hit('hero','+'+restored,'#85ffba',false,c.guard?-34:0);tone(525,.25,'sine',.09,0,890)}
+ if(c.total||shieldHit){
+  attackAnim('hero');tone(540,.13,'triangle',.09,0,120);
+  hit('enemy',broke?'打断 −'+hurt:hurt?'−'+hurt:'破盾 '+shieldHit,k===2?'#f2a3ff':'#ffe59a',true);
+  tone(k===2?180:120,.18,'sawtooth',.04,.08,42)
+ }
+ save();
+ if(s.phase==='enemy'){counter(true);return}
+ if(s.phase!=='play'){busy=true;render();setTimeout(()=>{ding();busy=false;render();showPhase()},440);return}
+ render()
+}
+async function counter(auto=false){
+ if(busy||modal.open||!['play','enemy'].includes(s.phase))return;
+ busy=true;s.phase='enemy';save();render();
+ if(auto)await sleep(310);
+ const it=Battle.intent(s);
+ if(!it.broken){attackAnim('enemy');tone(260,.25,'triangle',.08,0,70);await sleep(170)}
+ const {hurt}=Battle.retaliate(s);
+ hit('hero',hurt?'−'+hurt:it.broken?'打断':'完全格挡',hurt?'#ff967e':'#95e6ff',!!hurt);
+ tone(hurt?134:740,.25,'triangle',.13,0,hurt?34:450);
+ save();render();await sleep(300);
+ if(!s.hp)tone(230,.65,'sine',.11,0,72);
+ busy=false;render();showPhase()
+}
+$('swap').onclick=()=>{if(!busy&&!modal.open&&Battle.swap(s)){tone(620,.19,'triangle',.08,0,960);save();render()}};
+$('end').onclick=()=>counter();
+$('hand').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)use(+b.dataset.k)};
+document.onkeydown=e=>{if(e.repeat||modal.open||busy||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-4]$/.test(e.key))use(+e.key-1);if(e.key.toLowerCase()==='r')$('swap').click();if(e.code==='Space'){e.preventDefault();$('end').click()}};
+let effects=[];
+const sparks=Array.from({length:34},()=>[Math.random(),Math.random(),Math.random()*10]);
+let lastSky=-1000;
+function draw(t){
+ if(modal.open||document.hidden){requestAnimationFrame(draw);return}
+ for(let id of ['sky','fx']){
+ if(id==='sky'){if(t-lastSky<66)continue;lastSky=t}else if(!effects.length)continue;
+ let canvas=$(id),g=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ g.clearRect(0,0,w,h);
+ if(id==='sky'){
+ for(let [a,b,c] of sparks){let x=a*w+Math.sin(t/1510+c)*12,y=b*h*.72+Math.cos(t/1800+c)*13;
+ g.globalAlpha=.55+.45*Math.sin(t/640+c);g.fillStyle=c<6?'#ffec8f':'#9beaff';g.fillRect(Math.round(x),Math.round(y),c<3?3:2,c<3?3:2)}
+ }else{
+ effects=effects.filter(e=>t-e.t<820);
+ for(let {x,y,t:start,txt,col,slash,seeds} of effects){
+ let p=Math.max(0,(t-start)/820);g.globalAlpha=Math.min(1,(1-p)*3);g.fillStyle=col;
+ for(let [ang,v] of seeds){let r=v*Math.sqrt(p);g.fillRect(x+Math.cos(ang)*r,y+Math.sin(ang)*r+p*p*38,4*(1-p),4*(1-p))}
+ if(slash&&p<.27){g.strokeStyle='#fff8c9';g.lineWidth=7*(1-p*3);g.beginPath();g.moveTo(x-43,y+36);g.lineTo(x+43,y-36);g.stroke()}
+ g.font='900 '+(w<600?24:35)+'px monospace';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#12102c';g.strokeText(txt,x,y-20-70*p);g.fillText(txt,x,y-20-70*p)
+ }}
+ }requestAnimationFrame(draw)
+}
+if(s.phase==='enemy')Battle.retaliate(s);
+save();soundUI();render();showPhase();requestAnimationFrame(draw);
+
+</script>
 <script src="social.js?v=221p1"></script>
 </body></html>
