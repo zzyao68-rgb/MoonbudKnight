@@ -42,8 +42,9 @@ button:disabled{cursor:default;filter:saturate(.4) brightness(.64)}
 #intent{color:#ffd2b7;box-shadow:0 0 0 1px #db956b}
 .unit{position:absolute;bottom:22.5%;width:min(30vw,48cqh);aspect-ratio:1;translate:-50% 0;z-index:2;transform-origin:center bottom}
 .unit:before{content:'';position:absolute;bottom:0;left:10%;width:80%;height:9%;border-radius:100%;background:#071122a6;box-shadow:0 0 10px #071122c4}
-.unit canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated;transform-origin:50% 100%;animation:breath 2.35s steps(7) infinite;filter:drop-shadow(2px 4px #06122b88)}
-#enemy canvas{animation-delay:-1s}
+.unit .actor[hidden]{display:none}
+.unit .actor{position:relative;display:block;pointer-events:none;width:100%;height:auto;image-rendering:pixelated;transform-origin:50% 100%;animation:breath 2.35s steps(7) infinite;filter:drop-shadow(2px 4px #06122b88)}
+#enemy .actor{animation-delay:-1s}
 @keyframes breath{0%,100%{transform:translateY(0)}50%{transform:translateY(-2%)}}
 .caption{position:absolute;bottom:3%;left:0;width:100%;height:13%;justify-content:center;gap:18px;font-weight:700;text-shadow:0 2px #060812;font-size:clamp(15px,1.35vw,21px);z-index:3;color:#ffebbb;text-align:center}
 .caption:before,.caption:after{content:'';width:10%;height:2px;background:linear-gradient(90deg,transparent,#cba867)}
@@ -119,7 +120,7 @@ dialog{padding:20px 16px}dialog .row{gap:12px;padding:12px}
 .v2 .skill>span:not(.cost){min-width:0;flex:1}
 .v2 .skill small{font-size:clamp(13px,1.07vw,16px);text-wrap:balance}
 .v2 .skill b{margin-right:26px}
-.v2 .unit canvas{filter:none}
+.v2 .unit .actor{filter:none}
 #modal .row{line-height:1.5}
 #modal .row b{font-size:17px}
 @media(max-width:940px){.v2 .skill b{letter-spacing:0}.v2 .skill small{font-size:13px}.v2 .controls{gap:10px}}
@@ -139,7 +140,7 @@ dialog{padding:20px 16px}dialog .row{gap:12px;padding:12px}
 @media(max-width:365px){.v2 #bag i{display:none}.v2 #ap{gap:1px}.v2 .controls,.v2 #end,.v2 #bag{font-size:13px}.v2 #end{padding-inline:7px}.v2 .skill small{font-size:12px}.v2 .skill b{font-size:15px}.v2 .skill>i{width:19%}.v2 .tag{font-size:11px;gap:2px}.v2 .tag i{width:13px}}
 @container (height<335px){.v2 .caption{font-size:13px;line-height:1.2}.tips{gap:2px}#log{font-size:12px}.v2 .tag{font-size:12px;margin-top:6px}.v2 .unit{width:min(38cqh,40vw)}}
 @media(orientation:landscape) and (max-height:540px){#log{display:none}.v2 .caption{font-size:13px}.v2 .skill b{font-size:14px}.v2 .skill small{font-size:12px}.v2 .controls button{padding-block:5px}.v2 .skill>i{width:19%}}
-@media(prefers-reduced-motion:reduce){.unit canvas{animation:none}.art,.bar div,button{transition:none}}
+@media(prefers-reduced-motion:reduce){.unit .actor{animation:none}.art,.bar div,button{transition:none}}
 .condition{display:inline-block;color:#ffdc94;margin-left:6px;white-space:nowrap}
 @media(max-width:1120px){.condition{display:block;margin-left:0}}
 @media(orientation:landscape) and (max-height:540px){.condition{display:inline-block;font-size:11px;margin-left:3px}}

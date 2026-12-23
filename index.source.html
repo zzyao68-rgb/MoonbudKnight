@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="game-build" content="2.2.1-sprites">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080e20">
 <meta name="description" content="骑士奶娃的五关冒险。抽取技能，搭配双刃剑遗物，挑战月眠之森的国王。">
 <title>奶娃骑士 · 月眠之森</title>
-<link rel="preload" href="heroes.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css?v=221p2">
 </head>
 <body>
@@ -23,8 +23,8 @@
 <div class="status left"><div class="name"><b>骑士奶娃</b><span id="lv"></span></div><div class="bar"><div id="hp"></div><strong id="hpText"></strong></div><div class="tag" id="def"></div></div>
 <div class="status right"><div class="name"><b id="foe"></b><span id="rank"></span></div><div class="bar"><div id="ehp"></div><strong id="ehpText"></strong></div><div class="tag" id="intent"></div></div>
 <div id="roll" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-<div id="hero" class="unit left"><canvas width="160" height="160"></canvas></div>
-<div id="enemy" class="unit right"><canvas width="160" height="160"></canvas></div>
+<div id="hero" class="unit left"><!-- player sprite --></div>
+<div id="enemy" class="unit right"><!-- opponent sprites --></div>
 <canvas id="fx"></canvas>
 <div class="caption"><div class="tips" aria-live="polite"><strong id="rule"></strong><span id="log"></span></div></div>
 </section>

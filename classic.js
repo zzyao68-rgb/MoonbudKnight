@@ -54,18 +54,11 @@ function tone(freq,dur,type='sine',vol=.05,delay=0,end=freq){
 function ding(){[392,523,659,784].forEach((v,i)=>tone(v,.35,'triangle',.1,i*.095))}
 function soundUI(){$('sound').innerHTML=ic(muted?'mute':'sound');$('sound').title=muted?'开启音效':'关闭音效';$('sound').setAttribute('aria-label',$('sound').title)}
 $('sound').onclick=()=>{muted=!muted;put('quietMoon',muted);soundUI();tone(660,.17)};
-const sheet=new Image();
+// All six PNGs are embedded in the HTML before combat starts.
 function sprites(){
- if(!sheet.naturalWidth)return;
- const crop=[[0,0,509,495],[520,0,500,495],[1040,0,488,495],[0,508,500,506],[523,524,453,493],[990,500,545,520]];
- for(let [key,n] of [['hero',0],['enemy',s.route[s.stage]]]){
- const c=$(key).querySelector('canvas'),ctx=c.getContext('2d');if(c.dataset.n===String(n))continue;
- c.dataset.n=n;ctx.clearRect(0,0,160,160);ctx.save();if(n){ctx.translate(160,0);ctx.scale(-1,1)}
- let [x,y,w,h]=crop[n],ratio=(n===5?160:150)/Math.max(w,h);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sheet,x,y,w,h,(160-w*ratio)/2,160-h*ratio,w*ratio,h*ratio);ctx.restore()
- }
+ const current=Number(s.route[s.stage]);
+ for(let n=1;n<=5;n++)$('actor'+n).hidden=n!==current
 }
-sheet.onload=sprites;sheet.src='heroes.webp';
 function render(){
  sprites();let enemy=s.route[s.stage],it=intent();
  document.querySelector(".art").style.filter=["none","hue-rotate(-18deg)","hue-rotate(25deg)","hue-rotate(42deg)","hue-rotate(72deg) saturate(1.22)"][s.stage];
